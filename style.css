@@ -104,7 +104,10 @@ main { padding: 32px clamp(16px, 4vw, 48px) 72px; max-width: 1240px; width: 100%
 .about dd { margin: 0; font-weight: 500; }
 .about a, .link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 
-.missing { display: grid; gap: 8px; margin-top: 10px; padding-left: 20px; list-style: disc; }
+.missing { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--line); }
+.missing .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 28px; margin-top: 20px; }
+.missing h3 { font-size: 1rem; font-weight: 600; }
+.missing ul { display: grid; gap: 6px; margin-top: 10px; padding-left: 20px; list-style: disc; font-size: .9375rem; }
 
 .hits li { border-bottom: 1px solid var(--line); }
 .hits a { display: block; padding: 14px 0; }

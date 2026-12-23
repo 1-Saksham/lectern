@@ -77,13 +77,14 @@
       (tab === "about"
         ? `<div class="about"><p>${esc(k.about)}</p>
           <dl><dt>Teacher</dt><dd>${esc(k.teacher)}</dd><dt>Level</dt><dd>${esc(k.level)}</dd><dt>Language</dt><dd>${esc(k.language)}</dd><dt>Videos</dt><dd><a href="https://www.youtube.com/playlist?list=${k.playlist}" target="_blank" rel="noopener">Original YouTube playlist</a></dd></dl>
-          <div><h2>Syllabus topics without a lecture yet</h2><ul class="missing">${k.missing.map(m => `<li>${esc(m)}</li>`).join("")}</ul></div>
           <p class="soft small">Videos belong to ${esc(k.teacher)} and play from YouTube. Topic times are approximate. Your progress is saved in this browser.</p></div>`
         : `<div class="chapters">${k.chapters.map((h, i) => {
             const n = doneIn(h.lectures);
             return `<a class="chapter" href="${chapterUrl(k, i)}"><span class="n">${esc(h.label)}</span><h2>${esc(h.title)}</h2><p class="soft small">${esc(h.summary)}</p>
               <div class="foot"><span>${h.lectures.length} lectures, ${hours(total(h.lectures))}${n ? `, ${n} completed` : ""}</span>${bar(n, h.lectures.length)}</div></a>`;
-          }).join("")}</div>`);
+          }).join("")}</div>
+          <section class="missing"><h2>Other topics in the syllabus</h2><p class="soft small">These have no video in this course. Study them from your textbooks.</p>
+            <div class="groups">${k.missing.map(m => `<div><p class="label">${esc(m.label)}</p><h3>${esc(m.title)}</h3><ul>${m.topics.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>`).join("")}</div></section>`);
   }
 
   function chapterPage(k, c) {

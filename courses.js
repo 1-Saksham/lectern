@@ -13,9 +13,37 @@ window.COURSES = [
     about: "Covers diodes, bipolar junction transistors and field effect transistors from the EC101 syllabus, followed by the biasing and amplifier basics that EC102 builds on. Every lecture lists the topics it covers, and selecting a topic jumps to that part of the video.",
     // Syllabus items with no lecture in the playlist.
     missing: [
-      "Module I: Fundamentals of Semiconductors (energy bands, carrier concentration, Fermi level, drift and diffusion, Poisson and continuity equations)",
-      "Module IV: MOS capacitor, MOSFET as a switch, and power FETs",
-      "Module V: New and Emerging Semiconductors (graphene, carbon nanotubes, quantum dots)"
+      {
+        label: "Module I",
+        title: "Fundamentals of Semiconductors",
+        topics: [
+          "Energy bands",
+          "Direct and indirect band-gap semiconductors",
+          "Intrinsic and extrinsic semiconductors",
+          "Equilibrium charge-carrier concentration",
+          "Charge-carrier density and distribution",
+          "Fermi level",
+          "Diffusion current and drift current",
+          "Mobility and resistivity",
+          "Generation and recombination of carriers",
+          "Poisson and continuity equations"
+        ]
+      },
+      {
+        label: "Module IV",
+        title: "Field Effect Transistors",
+        topics: ["MOS capacitor", "MOSFET as a switch", "Power FETs"]
+      },
+      {
+        label: "Module V",
+        title: "New and Emerging Semiconductors",
+        topics: [
+          "Graphene (2D)",
+          "Carbon nanotubes (1D)",
+          "Quantum dots (0D)",
+          "Other related novel materials and devices"
+        ]
+      }
     ],
     chapters: [
       {
