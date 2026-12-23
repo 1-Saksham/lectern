@@ -1,6 +1,7 @@
 (() => {
   const courses = window.COURSES;
   const { bank, byLecture, practice } = window.QUIZZES;
+  const formulas = window.FORMULAS;
   const main = document.getElementById("main");
   const side = document.getElementById("side");
   const search = document.getElementById("q");
@@ -42,7 +43,30 @@
 
   const math = s => esc(s)
     .replace(/_\{([^}]*)\}|_([A-Za-z0-9π])/g, (m, a, b) => `<sub>${a || b}</sub>`)
-    .replace(/\^\{([^}]*)\}/g, "<sup>$1</sup>");
+    .replace(/\^\{([^}]*)\}/g, "<sup>$1</sup>")
+    .replace(/\[\[(.*?)¦(.*?)\]\]/g, '<span class="frac"><span>$1</span><span class="sr"> over </span><span>$2</span></span>');
+
+  // ---- Formulas ----
+  const formulaTable = s => `<dl class="formulas">${s.rows.map(([name, formula, note]) =>
+    `<div><dt>${math(name)}</dt><dd><div class="formula" tabindex="-1">${formula.split(/,  /).map(p => `<span>${math(p)}</span>`).join("")}</div>${note ? `<p class="soft small">${math(note)}</p>` : ""}</dd></div>`).join("")}</dl>`;
+  const formulasFor = (k, video) => (formulas[k.slug] || []).flatMap(g => g.sections).filter(s => s.lectures.includes(video));
+
+  function formulaPage(k, target) {
+    drawSide(k, "formulas");
+    document.title = `Formula sheet | ${k.code} | Lectern`;
+    const groups = formulas[k.slug] || [];
+    main.innerHTML = courseHead(k, "formulas") +
+      `<div class="sheet-top"><h2>Formula sheet</h2><button class="btn" type="button" id="print">Print or save as PDF</button></div>
+      <nav class="jump" aria-label="Topics on this page">${groups.map(g => `<div><p>${esc(g.label)}</p><ul>${g.sections.map(s => `<li><a href="#/${k.slug}/formulas/${s.id}">${esc(s.title)}</a></li>`).join("")}</ul></div>`).join("")}</nav>` +
+      groups.map(g => `<section class="sheet"><p class="label">${esc(g.label)}</p><h2>${esc(g.title)}</h2>${g.sections.map(s => {
+        const from = s.lectures.map(id => index.get(id)).filter(Boolean);
+        return `<section id="f-${s.id}" tabindex="-1"><h3>${esc(s.title)}</h3>${from.length ? `<p class="soft small from">${from.map(e => `<a class="link" href="${watchUrl(e.lecture.id)}">${esc(e.lecture.title)}</a>`).join(", ")}</p>` : ""}${formulaTable(s)}</section>`;
+      }).join("")}</section>`).join("");
+    document.getElementById("print").onclick = () => window.print();
+    const el = target && document.getElementById(`f-${target}`);
+    if (el) { el.scrollIntoView(); el.focus({ preventScroll: true }); }
+    return !!el;
+  }
 
   // ---- Quizzes ----
   const parseNumber = s => {
@@ -189,7 +213,7 @@
   function drawSide(course, c) {
     side.innerHTML = `<a href="#/" ${course ? "" : 'aria-current="page"'}>My courses</a>` + courses.map(k =>
       `<p>${esc(k.code)} ${esc(k.title)}</p><a href="#/${k.slug}" ${k === course && c == null ? 'aria-current="page"' : ""}>All chapters</a>` +
-      `<a href="#/${k.slug}/practice" ${k === course && c === "practice" ? 'aria-current="page"' : ""}>Practice</a>` +
+      `<a href="#/${k.slug}/practice" ${k === course && c === "practice" ? 'aria-current="page"' : ""}>Practice</a><a href="#/${k.slug}/formulas" ${k === course && c === "formulas" ? 'aria-current="page"' : ""}>Formula sheet</a>` +
       k.chapters.map((h, i) => `<a href="${chapterUrl(k, i)}" ${k === course && c === i ? 'aria-current="true"' : ""}>${esc(h.title)}</a>`).join("")
     ).join("");
   }
@@ -220,7 +244,7 @@
     const on = t => t === tab ? 'aria-current="page"' : "";
     return crumb([["My courses", "#/"]]) +
       `<div class="head"><h1>${esc(k.code)} ${esc(k.title)}</h1><p class="soft">${ls.length} lectures, ${hours(total(ls))}. ${doneIn(ls)} completed.</p></div>
-      <nav class="tabs" aria-label="Course sections"><a href="#/${k.slug}" ${on("chapters")}>Chapters</a><a href="#/${k.slug}/practice" ${on("practice")}>Practice</a><a href="#/${k.slug}/about" ${on("about")}>About</a></nav>`;
+      <nav class="tabs" aria-label="Course sections"><a href="#/${k.slug}" ${on("chapters")}>Chapters</a><a href="#/${k.slug}/practice" ${on("practice")}>Practice</a><a href="#/${k.slug}/formulas" ${on("formulas")}>Formulas</a><a href="#/${k.slug}/about" ${on("about")}>About</a></nav>`;
   }
 
   function coursePage(k, tab) {
@@ -237,7 +261,7 @@
               <div class="foot"><span>${h.lectures.length} lectures, ${hours(total(h.lectures))}${n ? `, ${n} completed` : ""}</span>${bar(n, h.lectures.length)}</div></a>`;
           }).join("")}</div>
           <section class="missing"><h2>Other topics in the syllabus</h2><p class="soft small">These have no video in this course. Study them from your textbooks, then try the practice questions.</p>
-            <div class="groups">${k.missing.map(m => `<div><p class="label">${esc(m.label)}</p><h3>${esc(m.title)}</h3><ul>${m.topics.map(t => `<li>${esc(t)}</li>`).join("")}</ul>${m.practice ? `<p><a class="link small" href="#/${k.slug}/practice/${m.practice}">Practise these topics</a></p>` : ""}</div>`).join("")}</div></section>`);
+            <div class="groups">${k.missing.map(m => `<div><p class="label">${esc(m.label)}</p><h3>${esc(m.title)}</h3><ul>${m.topics.map(t => `<li>${esc(t)}</li>`).join("")}</ul>${m.practice ? `<p><a class="link small" href="#/${k.slug}/practice/${m.practice}">Practise these topics</a></p>` : ""}${m.formulas ? `<p><a class="link small" href="#/${k.slug}/formulas/${m.formulas}">Formulas for these topics</a></p>` : ""}</div>`).join("")}</div></section>`);
   }
 
   function chapterPage(k, c) {
@@ -277,6 +301,7 @@
     saved.last[k.slug] = l.id;
     save();
     const prev = k.all[pos - 1], next = k.all[pos + 1];
+    const sheet = formulasFor(k, l.id);
     const src = (start, play) => `https://www.youtube.com/embed/${l.id}?enablejsapi=1&rel=0&playsinline=1&origin=${encodeURIComponent(location.origin)}&start=${start}${play ? "&autoplay=1" : ""}`;
     main.innerHTML = crumb([[k.code, `#/${k.slug}`], [h.title, chapterUrl(k, c)]]) +
       `<div class="watch"><div>
@@ -288,6 +313,7 @@
         ${next ? `<p class="soft small">Up next: ${esc(next.lecture.title)}</p>` : ""}</div></div>
       <section class="topics" aria-label="Topics in this video"><h2>Topics in this video</h2><p class="soft small">Select a topic to jump to it.</p>
         <ol>${l.topics.map(([s, t]) => `<li><button type="button" data-at="${s}"><time>${clock(s)}</time><span>${esc(t)}</span></button></li>`).join("")}</ol></section></div>
+      ${sheet.length ? `<details class="check" open><summary><h2>Formulas for this lecture</h2></summary>${sheet.map(s => `<h3>${esc(s.title)}</h3>${formulaTable(s)}`).join("")}<p><a class="link small" href="#/${k.slug}/formulas">Open the full formula sheet</a></p></details>` : ""}
       ${byLecture[l.id] ? `<section class="check" aria-labelledby="check-title"><h2 id="check-title">Check your understanding</h2><p class="soft small">Try these after the lecture. Each answer comes with a full solution.</p><div class="quiz"></div></section>` : ""}`;
 
     const doneBtn = document.getElementById("done");
@@ -342,8 +368,13 @@
       if (match(e.lecture.title)) hits.push([e, 0, e.lecture.title, `${e.course.code}, ${e.chapter.title}`]);
       for (const [s, t] of e.lecture.topics) if (match(t)) hits.push([e, s, t, `${e.lecture.title}, at ${clock(s)}`]);
     }
-    main.innerHTML = `<div class="head"><h1>Results for “${esc(q)}”</h1><p class="soft">${hits.length ? `${hits.length} ${hits.length === 1 ? "match" : "matches"}` : "No lecture or topic matches. Try a shorter term, such as “diode” or “bias”."}</p></div>
-      <ul class="hits">${hits.map(([e, s, t, where]) => `<li><a href="${watchUrl(e.lecture.id, s)}"><b>${esc(t)}</b><br><span class="soft small">${esc(where)}</span></a></li>`).join("")}</ul>`;
+    const found = courses.flatMap(k => (formulas[k.slug] || []).flatMap(g => g.sections.flatMap(s => {
+      const rows = s.rows.filter(r => match(r[0].replace(/[_{}]/g, "")));
+      return match(s.title) || rows.length ? [[k, s, match(s.title) ? s.title : rows[0][0]]] : [];
+    })));
+    const count = hits.length + found.length;
+    main.innerHTML = `<div class="head"><h1>Results for “${esc(q)}”</h1><p class="soft">${count ? `${count} ${count === 1 ? "match" : "matches"}` : "No lecture or topic matches. Try a shorter term, such as “diode” or “bias”."}</p></div>
+      <ul class="hits">${hits.map(([e, s, t, where]) => `<li><a href="${watchUrl(e.lecture.id, s)}"><b>${esc(t)}</b><br><span class="soft small">${esc(where)}</span></a></li>`).join("")}${found.map(([k, s, t]) => `<li><a href="#/${k.slug}/formulas/${s.id}"><b>${math(t)}</b><br><span class="soft small">Formula sheet, ${esc(s.title)}</span></a></li>`).join("")}</ul>`;
   }
 
   function route() {
@@ -359,6 +390,7 @@
       results(q);
     }
     else if (course && b === "chapter" && course.chapters[d - 1]) chapterPage(course, d - 1);
+    else if (course && b === "formulas") return formulaPage(course, d);
     else if (course && b === "practice") {
       const p = d && (practice[a] || []).find(x => x.slug === d);
       p ? practiceQuiz(course, p) : practicePage(course);
@@ -372,6 +404,10 @@
     const q = search.value.trim();
     location.hash = q ? `#/search/${encodeURIComponent(q)}` : "#/";
   };
-  window.addEventListener("hashchange", () => { route(); scrollTo(0, 0); main.focus({ preventScroll: true }); });
+  window.addEventListener("hashchange", () => {
+    if (route()) return; // already scrolled to a section
+    scrollTo(0, 0);
+    main.focus({ preventScroll: true });
+  });
   route();
 })();
