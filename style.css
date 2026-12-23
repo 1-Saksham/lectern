@@ -72,7 +72,7 @@ main { padding: 32px clamp(16px, 4vw, 48px) 72px; max-width: 1240px; width: 100%
 .chapters { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
 .chapter { display: grid; gap: 6px; grid-template-rows: auto auto 1fr auto; padding: 20px; border: 1px solid var(--line); border-radius: 12px; }
 .chapter:hover { border-color: var(--accent); }
-.chapter .n { font-size: .875rem; font-weight: 600; color: var(--accent); }
+.chapter .n, .label { font-size: .875rem; font-weight: 600; color: var(--accent); }
 .chapter .foot { display: grid; gap: 8px; margin-top: 12px; font-size: .875rem; color: var(--soft); font-variant-numeric: tabular-nums; }
 
 /* Lecture rows */
@@ -103,6 +103,8 @@ main { padding: 32px clamp(16px, 4vw, 48px) 72px; max-width: 1240px; width: 100%
 .about dt { color: var(--soft); }
 .about dd { margin: 0; font-weight: 500; }
 .about a, .link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+.missing { display: grid; gap: 8px; margin-top: 10px; padding-left: 20px; list-style: disc; }
 
 .hits li { border-bottom: 1px solid var(--line); }
 .hits a { display: block; padding: 14px 0; }

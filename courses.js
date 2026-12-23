@@ -1,18 +1,27 @@
-// Course content. Each topic is [start time in seconds, name].
-// Start times are approximate (within about a minute), taken from the video captions.
+// Course content, limited to the EC101 syllabus and the groundwork for EC102.
+// Each topic is [start time in seconds, name]. Start times are approximate
+// (within about a minute), taken from the video captions.
 window.COURSES = [
   {
     code: "EC101",
     slug: "ec101",
-    title: "Basic Electronics",
+    title: "Basic Electronics-I",
     level: "BE / BTech first year",
     language: "Hindi",
     teacher: "Gautam Varde",
     playlist: "PL3qvHcrYGy1uF5KAGntUITTJ85Dm3Dtdy",
+    about: "Covers diodes, bipolar junction transistors and field effect transistors from the EC101 syllabus, followed by the biasing and amplifier basics that EC102 builds on. Every lecture lists the topics it covers, and selecting a topic jumps to that part of the video.",
+    // Syllabus items with no lecture in the playlist.
+    missing: [
+      "Module I: Fundamentals of Semiconductors (energy bands, carrier concentration, Fermi level, drift and diffusion, Poisson and continuity equations)",
+      "Module IV: MOS capacitor, MOSFET as a switch, and power FETs",
+      "Module V: New and Emerging Semiconductors (graphene, carbon nanotubes, quantum dots)"
+    ],
     chapters: [
       {
-        title: "Diode Theory and Applications",
-        summary: "PN junction behaviour, rectifiers, filters, and wave-shaping circuits",
+        label: "Module II",
+        title: "Diodes and Diode Circuits",
+        summary: "PN junction, I-V characteristics, diode models, rectifiers, voltage regulators, clippers and clampers",
         lectures: [
           {
             id: "icrAf1us2IQ", title: "Forward Bias of a PN Junction Diode", length: 1041,
@@ -85,14 +94,16 @@ window.COURSES = [
             ]
           },
           {
-            id: "4T8FR4uYbqs", title: "Testing a Diode with a Multimeter", length: 541,
+            id: "fEqKZKo-Jz0", title: "Zener Diode Voltage Regulation Circuit", length: 1143,
             topics: [
-              [0,"Identifying the diode terminals"],
-              [75,"Setting the multimeter to ohms"],
-              [150,"Forward test: low resistance"],
-              [300,"Reverse test: high resistance"],
-              [375,"Spotting an open diode"],
-              [450,"Spotting a shorted diode"]
+              [0,"Zener as a special purpose diode"],
+              [75,"Connection and characteristics"],
+              [225,"Heavy doping and thin depletion layer"],
+              [375,"Zener effect"],
+              [600,"Avalanche effect"],
+              [750,"Why supply voltage varies"],
+              [825,"Regulator circuit"],
+              [975,"Constant output voltage"]
             ]
           },
           {
@@ -151,16 +162,6 @@ window.COURSES = [
             ]
           },
           {
-            id: "dc2U_gjV81A", title: "Unregulated DC Power Supply Design", length: 376,
-            topics: [
-              [0,"Regulated and unregulated supplies"],
-              [75,"Step-down transformer and rectifier"],
-              [150,"Filtering the ripple"],
-              [225,"Bleeder resistor"],
-              [300,"Complete block arrangement"]
-            ]
-          },
-          {
             id: "ZpTQAZbu-44", title: "Clipper Circuits", length: 1011,
             topics: [
               [0,"What a clipper does"],
@@ -191,30 +192,92 @@ window.COURSES = [
               [225,"Use in sonar and radar systems"]
             ]
           },
+        ]
+      },
+      {
+        label: "Module II",
+        title: "Special Purpose Diodes",
+        summary: "Varactor, LED, solar cell, photodiode, tunnel diode and Schottky diode",
+        lectures: [
           {
-            id: "J2RpY4TFPR8", title: "Voltage Multipliers", length: 628,
+            id: "7axAQhVdGdI", title: "Varactor Diode", length: 559,
             topics: [
-              [0,"What a voltage multiplier does"],
-              [75,"Voltage doubler"],
-              [150,"Half wave voltage doubler"],
-              [300,"Capacitor charge in each half cycle"],
-              [375,"Full wave voltage doubler"],
-              [525,"Doubled output voltage"]
+              [0,"Variable capacitance diode"],
+              [75,"Capacitance changes with voltage"],
+              [150,"Depletion layer as a capacitor"],
+              [225,"Reverse-biased operation"],
+              [300,"Depletion width and reverse voltage"],
+              [375,"Capacitance falls as width grows"]
             ]
           },
           {
-            id: "uN5_SfBJYqs", title: "Reading a Semiconductor Diode Datasheet", length: 229,
+            id: "DYLuJ9n_8Vs", title: "Light Emitting Diode (LED)", length: 748,
             topics: [
-              [0,"What a datasheet specifies"],
-              [75,"Maximum reverse voltage and notation"],
-              [150,"Reverse recovery time and leakage current"]
+              [0,"Electrical energy to light"],
+              [75,"What an LED is"],
+              [150,"Construction and forward bias"],
+              [225,"Crystal structure and impurities"],
+              [300,"Energy levels of electrons"],
+              [450,"Valence and conduction bands"],
+              [600,"Recombination and light emission"],
+              [675,"Reverse voltage limits"]
+            ]
+          },
+          {
+            id: "AaOUzCcgTKs", title: "Solar Cell", length: 632,
+            topics: [
+              [0,"Solar cells and panels"],
+              [75,"PN junction and depletion layer"],
+              [150,"Radiation creates electron-hole pairs"],
+              [300,"Photovoltaic effect"],
+              [375,"Construction"],
+              [450,"Advantages"],
+              [525,"Applications"],
+              [600,"Efficiency and limits"]
+            ]
+          },
+          {
+            id: "BZLOGi3t740", title: "Photodiode", length: 922,
+            topics: [
+              [75,"Light as photons"],
+              [150,"Light to electrical energy"],
+              [225,"Junction and depletion layer"],
+              [300,"Reverse-biased construction"],
+              [375,"Dark current"],
+              [450,"Light generates carriers"],
+              [600,"Photocurrent"],
+              [675,"Application: object and note counting"]
+            ]
+          },
+          {
+            id: "Fn-BY14YbwU", title: "Tunnel Diode", length: 598,
+            topics: [
+              [0,"Where the name comes from"],
+              [75,"Heavy doping and construction"],
+              [150,"Narrow depletion layer"],
+              [225,"Tunnelling of electrons"],
+              [375,"Difference from an ordinary diode"],
+              [450,"Peak and valley points"],
+              [525,"Negative resistance"]
+            ]
+          },
+          {
+            id: "34E5KFvE_bk", title: "Schottky Diode", length: 676,
+            topics: [
+              [0,"PN junction recap"],
+              [75,"The barrier voltage problem"],
+              [150,"Drop in a normal diode"],
+              [300,"Metal-semiconductor junction"],
+              [450,"Low forward drop, fast switching, symbol"],
+              [525,"Forward bias operation"]
             ]
           },
         ]
       },
       {
-        title: "Bipolar Junction Transistor and Biasing",
-        summary: "How a BJT works, its three configurations, and how to keep its Q point stable",
+        label: "Module III",
+        title: "Bipolar Junction Transistors",
+        summary: "BJT structure and operation, CB, CE and CC configurations, and current amplification factors",
         lectures: [
           {
             id: "08jcU8rb9SU", title: "Introduction to Transistors", length: 821,
@@ -286,6 +349,88 @@ window.COURSES = [
               [1050,"Active and saturation regions"]
             ]
           },
+        ]
+      },
+      {
+        label: "Module IV",
+        title: "Field Effect Transistors",
+        summary: "JFET, transconductance curve, depletion and enhancement MOSFETs, and CMOS",
+        lectures: [
+          {
+            id: "pd79hGW5ixI", title: "What Is an FET?", length: 428,
+            topics: [
+              [0,"Field effect transistor basics"],
+              [75,"Terminals compared with a BJT"],
+              [150,"Current control and voltage control"],
+              [225,"Bipolar conduction in a BJT"],
+              [300,"Unipolar conduction in an FET"],
+              [375,"N channel and P channel types"]
+            ]
+          },
+          {
+            id: "5mimDymf0g0", title: "JFET: Working and Characteristics", length: 1100,
+            topics: [
+              [0,"Channel and types"],
+              [150,"Construction of an N channel JFET"],
+              [225,"Depletion layers around the channel"],
+              [375,"Zero gate voltage"],
+              [450,"Raising the drain-source voltage"],
+              [600,"Uneven depletion layer"],
+              [825,"Pinch-off and constant drain current"],
+              [900,"Effect of reverse gate voltage"],
+              [975,"Drain characteristics"]
+            ]
+          },
+          {
+            id: "YR6wMQquFR4", title: "FET vs BJT", length: 288,
+            topics: [
+              [0,"Voltage and current control"],
+              [75,"Operation and fabrication"],
+              [150,"Thermal stability"],
+              [225,"Gain-bandwidth product"]
+            ]
+          },
+          {
+            id: "I3ydCEftQb4", title: "Transconductance of an FET", length: 454,
+            topics: [
+              [0,"Transfer characteristics"],
+              [75,"Drain, gate and source voltages"],
+              [150,"Plotting the transfer curve"],
+              [225,"Non-linear curve"],
+              [300,"Maximum drain current and equation"]
+            ]
+          },
+          {
+            id: "X4_8dh-J4ik", title: "MOSFET: Enhancement and Depletion Types", length: 1000,
+            topics: [
+              [0,"Channel and MOSFET types"],
+              [75,"Construction with silicon dioxide insulation"],
+              [150,"Source, drain and gate terminals"],
+              [300,"Positive gate voltage"],
+              [375,"Electric field and minority carriers"],
+              [600,"Creating the channel in an EMOSFET"],
+              [675,"Threshold voltage"],
+              [825,"Pinch-off and characteristics"],
+              [900,"Depletion MOSFET (DMOSFET)"]
+            ]
+          },
+          {
+            id: "XrzvIUR0fxg", title: "CMOS Logic", length: 425,
+            topics: [
+              [0,"Complementary MOS transistors"],
+              [75,"Circuit and input signal"],
+              [150,"High input: low output"],
+              [225,"Low input: high output"],
+              [375,"Power advantage"]
+            ]
+          },
+        ]
+      },
+      {
+        label: "Preparation for EC102",
+        title: "Load Line and Transistor Biasing",
+        summary: "Operating point, bias circuits and thermal stability",
+        lectures: [
           {
             id: "QBbvca5Az_s", title: "Load Lines and the Q Point", length: 969,
             topics: [
@@ -373,222 +518,12 @@ window.COURSES = [
               [525,"Damage to the transistor"]
             ]
           },
-          {
-            id: "SFhexy3emhE", title: "Transistor as a Switch", length: 954,
-            topics: [
-              [0,"Water tap analogy"],
-              [75,"On and off states"],
-              [225,"Base-emitter barrier"],
-              [300,"Building the switching circuit"],
-              [450,"Off state: cut-off"],
-              [600,"Output voltage equation"],
-              [675,"On state: saturation"],
-              [825,"Input and output relation"]
-            ]
-          },
-          {
-            id: "PB4Jdz17oXM", title: "Testing a BJT with a Multimeter", length: 650,
-            topics: [
-              [0,"Transistor as two diodes"],
-              [150,"Multimeter leads and ohm setting"],
-              [225,"Finding the base terminal"],
-              [375,"Checking forward and reverse readings"],
-              [525,"Identifying collector and emitter"],
-              [600,"Deciding if the transistor works"]
-            ]
-          },
         ]
       },
       {
-        title: "Special Purpose Diodes and Transistors",
-        summary: "Light, power, and high-speed devices, plus LED displays",
-        lectures: [
-          {
-            id: "DYLuJ9n_8Vs", title: "Light Emitting Diode (LED)", length: 748,
-            topics: [
-              [0,"Electrical energy to light"],
-              [75,"What an LED is"],
-              [150,"Construction and forward bias"],
-              [225,"Crystal structure and impurities"],
-              [300,"Energy levels of electrons"],
-              [450,"Valence and conduction bands"],
-              [600,"Recombination and light emission"],
-              [675,"Reverse voltage limits"]
-            ]
-          },
-          {
-            id: "BZLOGi3t740", title: "Photodiode", length: 922,
-            topics: [
-              [75,"Light as photons"],
-              [150,"Light to electrical energy"],
-              [225,"Junction and depletion layer"],
-              [300,"Reverse-biased construction"],
-              [375,"Dark current"],
-              [450,"Light generates carriers"],
-              [600,"Photocurrent"],
-              [675,"Application: object and note counting"]
-            ]
-          },
-          {
-            id: "fEqKZKo-Jz0", title: "Zener Diode Voltage Regulation Circuit", length: 1143,
-            topics: [
-              [0,"Zener as a special purpose diode"],
-              [75,"Connection and characteristics"],
-              [225,"Heavy doping and thin depletion layer"],
-              [375,"Zener effect"],
-              [600,"Avalanche effect"],
-              [750,"Why supply voltage varies"],
-              [825,"Regulator circuit"],
-              [975,"Constant output voltage"]
-            ]
-          },
-          {
-            id: "AaOUzCcgTKs", title: "Solar Cell", length: 632,
-            topics: [
-              [0,"Solar cells and panels"],
-              [75,"PN junction and depletion layer"],
-              [150,"Radiation creates electron-hole pairs"],
-              [300,"Photovoltaic effect"],
-              [375,"Construction"],
-              [450,"Advantages"],
-              [525,"Applications"],
-              [600,"Efficiency and limits"]
-            ]
-          },
-          {
-            id: "34E5KFvE_bk", title: "Schottky Diode", length: 676,
-            topics: [
-              [0,"PN junction recap"],
-              [75,"The barrier voltage problem"],
-              [150,"Drop in a normal diode"],
-              [300,"Metal-semiconductor junction"],
-              [450,"Low forward drop, fast switching, symbol"],
-              [525,"Forward bias operation"]
-            ]
-          },
-          {
-            id: "HBzr-KknEKM", title: "PIN Diode", length: 537,
-            topics: [
-              [0,"P, intrinsic and N layers"],
-              [75,"Construction and doping"],
-              [150,"Symbol"],
-              [225,"Forward bias: behaves as a resistor"],
-              [375,"Reverse bias: depletion layer"],
-              [450,"Behaves as a capacitor"],
-              [525,"Range and disadvantages"]
-            ]
-          },
-          {
-            id: "0cWNum1xLSE", title: "Varistor (VDR)", length: 570,
-            topics: [
-              [0,"Voltage dependent resistor"],
-              [75,"Resistance against voltage"],
-              [150,"Protection from voltage spikes"],
-              [225,"Characteristic graph"],
-              [300,"Construction with metal plates"],
-              [375,"Ceramic grains and junctions"],
-              [450,"Clamping voltage"],
-              [525,"Applications in power and communication lines"]
-            ]
-          },
-          {
-            id: "7axAQhVdGdI", title: "Varactor Diode", length: 559,
-            topics: [
-              [0,"Variable capacitance diode"],
-              [75,"Capacitance changes with voltage"],
-              [150,"Depletion layer as a capacitor"],
-              [225,"Reverse-biased operation"],
-              [300,"Depletion width and reverse voltage"],
-              [375,"Capacitance falls as width grows"]
-            ]
-          },
-          {
-            id: "Fn-BY14YbwU", title: "Tunnel Diode", length: 598,
-            topics: [
-              [0,"Where the name comes from"],
-              [75,"Heavy doping and construction"],
-              [150,"Narrow depletion layer"],
-              [225,"Tunnelling of electrons"],
-              [375,"Difference from an ordinary diode"],
-              [450,"Peak and valley points"],
-              [525,"Negative resistance"]
-            ]
-          },
-          {
-            id: "rca7etnQrvo", title: "Seven Segment LED Display", length: 713,
-            topics: [
-              [0,"Seven segments and the decoder"],
-              [75,"Common anode and common cathode"],
-              [225,"Binary input to the decoder"],
-              [300,"Driving a common cathode display"],
-              [375,"Lighting segments for a digit"],
-              [525,"Displaying 1, 2, 3 and 4"],
-              [600,"Sixteen segment alphanumeric display"]
-            ]
-          },
-          {
-            id: "dpmYQkaSuvQ", title: "Identifying Display Segments with a Multimeter", length: 642,
-            topics: [
-              [0,"Display types recap"],
-              [75,"Common cathode wiring"],
-              [150,"Ten pins and their numbering"],
-              [225,"Internally connected common pins"],
-              [300,"Placing the multimeter leads"],
-              [450,"Checking each segment"],
-              [525,"Mapping pins to segments"]
-            ]
-          },
-          {
-            id: "w4uWTfnxzOA", title: "Dot Matrix LED Display", length: 501,
-            topics: [
-              [0,"What a dot matrix is"],
-              [75,"Two-dimensional LED pattern"],
-              [150,"Forming characters"],
-              [225,"Rows and columns"],
-              [300,"Difference from seven segment"],
-              [375,"5 x 7 matrix wiring"],
-              [450,"Row and column scanning"]
-            ]
-          },
-          {
-            id: "8ni1HZgJmD0", title: "Reading an Electronic Device Datasheet", length: 268,
-            topics: [
-              [0,"Device numbers used worldwide"],
-              [75,"Finding a device for an application"],
-              [150,"Tunnel and fast recovery diodes"],
-              [225,"Light emitting diodes"]
-            ]
-          },
-          {
-            id: "Od8FcNLn5y4", title: "Phototransistor", length: 705,
-            topics: [
-              [0,"Phototransistor overview"],
-              [75,"Light to electrical energy"],
-              [150,"Construction and symbol"],
-              [300,"Dark condition and leakage current"],
-              [375,"Operation with light"],
-              [525,"Light intensity and collector current"],
-              [600,"Advantages"],
-              [675,"Applications: counting systems"]
-            ]
-          },
-          {
-            id: "3525zSi36Ls", title: "Optocoupler (Opto-isolator)", length: 592,
-            topics: [
-              [0,"What an optocoupler is"],
-              [75,"LED and photo device in one package"],
-              [150,"Infrared LED to electrical signal"],
-              [300,"Isolation from high power circuits"],
-              [375,"TV remote example"],
-              [450,"Comparison with a transformer"],
-              [525,"Applications"]
-            ]
-          },
-        ]
-      },
-      {
-        title: "AC Analysis of BJT Circuits",
-        summary: "Coupling and bypass capacitors, transistor models, and small-signal amplifiers",
+        label: "Preparation for EC102",
+        title: "Small-Signal Models and Amplifiers",
+        summary: "Coupling and bypass capacitors, transistor models, and CE, CB and CC amplifiers",
         lectures: [
           {
             id: "MAXEBfqZeVM", title: "Coupling Capacitor", length: 481,
@@ -665,202 +600,6 @@ window.COURSES = [
               [0,"Three amplifiers side by side"],
               [75,"Salient features and phase"],
               [150,"Applications"]
-            ]
-          },
-        ]
-      },
-      {
-        title: "Field Effect Transistors",
-        summary: "Voltage-controlled devices: JFET and MOSFET",
-        lectures: [
-          {
-            id: "pd79hGW5ixI", title: "What Is an FET?", length: 428,
-            topics: [
-              [0,"Field effect transistor basics"],
-              [75,"Terminals compared with a BJT"],
-              [150,"Current control and voltage control"],
-              [225,"Bipolar conduction in a BJT"],
-              [300,"Unipolar conduction in an FET"],
-              [375,"N channel and P channel types"]
-            ]
-          },
-          {
-            id: "5mimDymf0g0", title: "JFET: Working and Characteristics", length: 1100,
-            topics: [
-              [0,"Channel and types"],
-              [150,"Construction of an N channel JFET"],
-              [225,"Depletion layers around the channel"],
-              [375,"Zero gate voltage"],
-              [450,"Raising the drain-source voltage"],
-              [600,"Uneven depletion layer"],
-              [825,"Pinch-off and constant drain current"],
-              [900,"Effect of reverse gate voltage"],
-              [975,"Drain characteristics"]
-            ]
-          },
-          {
-            id: "YR6wMQquFR4", title: "FET vs BJT", length: 288,
-            topics: [
-              [0,"Voltage and current control"],
-              [75,"Operation and fabrication"],
-              [150,"Thermal stability"],
-              [225,"Gain-bandwidth product"]
-            ]
-          },
-          {
-            id: "I3ydCEftQb4", title: "Transconductance of an FET", length: 454,
-            topics: [
-              [0,"Transfer characteristics"],
-              [75,"Drain, gate and source voltages"],
-              [150,"Plotting the transfer curve"],
-              [225,"Non-linear curve"],
-              [300,"Maximum drain current and equation"]
-            ]
-          },
-          {
-            id: "X4_8dh-J4ik", title: "MOSFET: Enhancement and Depletion Types", length: 1000,
-            topics: [
-              [0,"Channel and MOSFET types"],
-              [75,"Construction with silicon dioxide insulation"],
-              [150,"Source, drain and gate terminals"],
-              [300,"Positive gate voltage"],
-              [375,"Electric field and minority carriers"],
-              [600,"Creating the channel in an EMOSFET"],
-              [675,"Threshold voltage"],
-              [825,"Pinch-off and characteristics"],
-              [900,"Depletion MOSFET (DMOSFET)"]
-            ]
-          },
-        ]
-      },
-      {
-        title: "Digital Circuits",
-        summary: "Logic gates and the families of ICs that implement them",
-        lectures: [
-          {
-            id: "IzVvMyVBxgo", title: "Basic Logic Gates", length: 1010,
-            topics: [
-              [0,"Logic explained with switches and bulbs"],
-              [75,"Analog and digital signals"],
-              [150,"OR gate: symbol and equation"],
-              [300,"OR gate truth table"],
-              [375,"AND gate"],
-              [600,"NOT gate"],
-              [750,"NOR gate"],
-              [900,"NAND gate"]
-            ]
-          },
-          {
-            id: "eCU_xCmuePA", title: "XOR and XNOR Gates", length: 570,
-            topics: [
-              [0,"XOR gate symbol"],
-              [75,"XOR equation"],
-              [225,"XOR truth table"],
-              [300,"XNOR gate symbol"],
-              [375,"XNOR equation"],
-              [450,"XNOR truth table"]
-            ]
-          },
-          {
-            id: "ipRXxVy8dKE", title: "Universal Gates", length: 620,
-            topics: [
-              [0,"Why NAND and NOR are universal"],
-              [75,"NOT gate from NAND"],
-              [150,"AND gate from NAND"],
-              [225,"OR gate from NAND"],
-              [375,"NOT gate from NOR"],
-              [450,"OR gate from NOR"],
-              [525,"AND gate from NOR"]
-            ]
-          },
-          {
-            id: "FsRvxa1JpAA", title: "Classification of Logic Families", length: 157,
-            topics: [
-              [0,"Logic family categories"],
-              [75,"Metal oxide semiconductor families"]
-            ]
-          },
-          {
-            id: "_0j0gNyUBmc", title: "Characteristics of Logic Families", length: 439,
-            topics: [
-              [0,"Parameters of a digital IC"],
-              [75,"Fan-in, fan-out and power"],
-              [225,"Figure of merit"],
-              [300,"Noise margin and noise immunity"],
-              [375,"Choosing a family"]
-            ]
-          },
-          {
-            id: "RyRJy7v7MmE", title: "Resistor Transistor Logic (RTL)", length: 401,
-            topics: [
-              [0,"RTL as a NOR gate"],
-              [75,"Circuit with two transistors"],
-              [150,"Both inputs low"],
-              [225,"One input high"],
-              [300,"Both inputs high"],
-              [375,"Noise immunity and temperature sensitivity"]
-            ]
-          },
-          {
-            id: "noh6TrLtNHA", title: "Diode Transistor Logic (DTL)", length: 702,
-            topics: [
-              [0,"DTL as a NAND gate"],
-              [75,"Truth table to achieve"],
-              [150,"Circuit construction"],
-              [225,"Low input: diode conducts"],
-              [375,"Barrier voltage and the series diodes"],
-              [525,"High inputs"],
-              [600,"Verifying NAND behaviour"],
-              [675,"Propagation delay"]
-            ]
-          },
-          {
-            id: "InfQHRSFJEg", title: "Transistor Transistor Logic (TTL)", length: 673,
-            topics: [
-              [0,"TTL as a NAND gate"],
-              [150,"Modified multi-emitter input"],
-              [225,"Low input condition"],
-              [375,"High input condition"],
-              [525,"Output transistor action"],
-              [600,"Speed and power dissipation"]
-            ]
-          },
-          {
-            id: "XrzvIUR0fxg", title: "CMOS Logic", length: 425,
-            topics: [
-              [0,"Complementary MOS transistors"],
-              [75,"Circuit and input signal"],
-              [150,"High input: low output"],
-              [225,"Low input: high output"],
-              [375,"Power advantage"]
-            ]
-          },
-          {
-            id: "i_hyyxM9ad4", title: "Comparing Logic Families", length: 190,
-            topics: [
-              [0,"RTL, IIL, DTL, TTL, ECL, MOS and CMOS"],
-              [75,"Basic gate, power and other parameters"],
-              [150,"Speed-power product"]
-            ]
-          },
-          {
-            id: "3R6S41W47vQ", title: "AND Gate with Diodes", length: 412,
-            topics: [
-              [0,"AND gate recap"],
-              [75,"Circuit with two diodes"],
-              [150,"Low inputs: diodes conduct"],
-              [225,"One input high"],
-              [300,"Both inputs high"]
-            ]
-          },
-          {
-            id: "rxMZPTF4LLI", title: "OR Gate with Diodes", length: 411,
-            topics: [
-              [0,"OR gate recap"],
-              [75,"Circuit with two diodes"],
-              [150,"Both inputs low: diodes open"],
-              [225,"One input high"],
-              [300,"Both inputs high"]
             ]
           },
         ]

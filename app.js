@@ -75,12 +75,13 @@
       `<div class="head"><h1>${esc(k.code)} ${esc(k.title)}</h1><p class="soft">${ls.length} lectures, ${hours(total(ls))}. ${doneIn(ls)} completed.</p></div>
       <nav class="tabs" aria-label="Course sections"><a href="#/${k.slug}" ${on("chapters")}>Chapters</a><a href="#/${k.slug}/about" ${on("about")}>About</a></nav>` +
       (tab === "about"
-        ? `<div class="about"><p>A first-year engineering course covering diodes, transistors, special purpose devices, amplifiers, FETs and digital logic. Every lecture lists the topics it covers, and selecting a topic jumps to that part of the video.</p>
+        ? `<div class="about"><p>${esc(k.about)}</p>
           <dl><dt>Teacher</dt><dd>${esc(k.teacher)}</dd><dt>Level</dt><dd>${esc(k.level)}</dd><dt>Language</dt><dd>${esc(k.language)}</dd><dt>Videos</dt><dd><a href="https://www.youtube.com/playlist?list=${k.playlist}" target="_blank" rel="noopener">Original YouTube playlist</a></dd></dl>
+          <div><h2>Syllabus topics without a lecture yet</h2><ul class="missing">${k.missing.map(m => `<li>${esc(m)}</li>`).join("")}</ul></div>
           <p class="soft small">Videos belong to ${esc(k.teacher)} and play from YouTube. Topic times are approximate. Your progress is saved in this browser.</p></div>`
         : `<div class="chapters">${k.chapters.map((h, i) => {
             const n = doneIn(h.lectures);
-            return `<a class="chapter" href="${chapterUrl(k, i)}"><span class="n">Chapter ${i + 1}</span><h2>${esc(h.title)}</h2><p class="soft small">${esc(h.summary)}</p>
+            return `<a class="chapter" href="${chapterUrl(k, i)}"><span class="n">${esc(h.label)}</span><h2>${esc(h.title)}</h2><p class="soft small">${esc(h.summary)}</p>
               <div class="foot"><span>${h.lectures.length} lectures, ${hours(total(h.lectures))}${n ? `, ${n} completed` : ""}</span>${bar(n, h.lectures.length)}</div></a>`;
           }).join("")}</div>`);
   }
@@ -90,7 +91,7 @@
     drawSide(k, c);
     document.title = `${h.title} | Lectern`;
     main.innerHTML = crumb([["My courses", "#/"], [`${k.code} ${k.title}`, `#/${k.slug}`]]) +
-      `<div class="head"><h1>${esc(h.title)}</h1><p class="soft">${esc(h.summary)}</p><p class="soft small">${h.lectures.length} lectures, ${hours(total(h.lectures))}</p></div>
+      `<div class="head"><p class="label">${esc(h.label)}</p><h1>${esc(h.title)}</h1><p class="soft">${esc(h.summary)}</p><p class="soft small">${h.lectures.length} lectures, ${hours(total(h.lectures))}</p></div>
       <ol class="lectures">${h.lectures.map(l => `<li><a class="lecture" href="${watchUrl(l.id)}">
         <div class="thumb"><img src="https://i.ytimg.com/vi/${l.id}/mqdefault.jpg" alt="" loading="lazy"><span>${clock(l.length)}</span></div>
         <div><h2>${esc(l.title)}</h2><p>${esc(l.topics.map(t => t[1]).join(", "))}</p></div>
