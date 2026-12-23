@@ -16,6 +16,7 @@ window.COURSES = [
       {
         label: "Module I",
         title: "Fundamentals of Semiconductors",
+        practice: "semiconductors",
         topics: [
           "Energy bands",
           "Direct and indirect band-gap semiconductors",
@@ -32,11 +33,13 @@ window.COURSES = [
       {
         label: "Module IV",
         title: "Field Effect Transistors",
+        practice: "mos",
         topics: ["MOS capacitor", "MOSFET as a switch", "Power FETs"]
       },
       {
         label: "Module V",
         title: "New and Emerging Semiconductors",
+        practice: "emerging",
         topics: [
           "Graphene (2D)",
           "Carbon nanotubes (1D)",

@@ -1,5 +1,6 @@
 (() => {
   const courses = window.COURSES;
+  const { bank, byLecture, practice } = window.QUIZZES;
   const main = document.getElementById("main");
   const side = document.getElementById("side");
   const search = document.getElementById("q");
@@ -22,6 +23,7 @@
     const s = JSON.parse(localStorage.getItem(KEY));
     if (s && s.done && s.last) saved = s;
   } catch {}
+  saved.quiz ||= {}; // quiz key -> { a: { question id: answer }, done }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
 
   const esc = s => String(s).replace(/[&<>"']/g, m => `&#${m.charCodeAt(0)};`);
@@ -38,9 +40,156 @@
   const chapterUrl = (course, c) => `#/${course.slug}/chapter/${c + 1}`;
   const watchUrl = (id, at) => `#/watch/${id}${at ? `/${at}` : ""}`;
 
+  const math = s => esc(s)
+    .replace(/_\{([^}]*)\}|_([A-Za-z0-9π])/g, (m, a, b) => `<sub>${a || b}</sub>`)
+    .replace(/\^\{([^}]*)\}/g, "<sup>$1</sup>");
+
+  // ---- Quizzes ----
+  const parseNumber = s => {
+    const t = String(s).trim().replace(/[−–]/g, "-").replace(/,(?=\d{3}\b)/g, "").replace(",", ".");
+    return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(t) ? Number(t) : NaN;
+  };
+  const isRight = (q, v) => q.type === "mcq"
+    ? v === q.answer
+    : Math.abs(parseNumber(v) - q.answer) <= (q.tol ?? Math.abs(q.answer) * 0.01) + 1e-9;
+  const answered = (st, id) => st?.a[id] !== undefined && st.a[id] !== "";
+  const score = (key, qs) => {
+    const st = saved.quiz[key];
+    return { right: qs.filter(x => answered(st, x.id) && isRight(bank[x.id], st.a[x.id])).length, tried: qs.filter(x => answered(st, x.id)).length, of: qs.length, done: !!st?.done };
+  };
+  const lectureScore = id => byLecture[id] && score(id, byLecture[id]);
+
+  // test: answers are hidden until the whole test is submitted.
+  // review(at): called to jump back to a topic in the video.
+  function mountQuiz(root, key, qs, { test = false, review } = {}) {
+    let at = Math.max(0, qs.findIndex(x => !answered(saved.quiz[key], x.id)));
+    if (saved.quiz[key]?.done) at = 0;
+    let confirming = false, message = "", draft;
+    const state = () => saved.quiz[key] || { a: {}, done: false };
+    const store = (id, v) => { const st = saved.quiz[key] ||= { a: {}, done: false }; st.a[id] = v; save(); };
+    const reveal = id => test ? state().done : answered(state(), id);
+
+    const draw = focus => {
+      const st = state(), ref = qs[at], q = bank[ref.id], value = st.a[q.id], shown = reveal(q.id);
+      const s = score(key, qs), finished = test ? st.done : s.tried === s.of;
+      const pills = qs.map((x, i) => {
+        const has = answered(st, x.id), open = reveal(x.id), ok = has && isRight(bank[x.id], st.a[x.id]);
+        const cls = open ? (ok ? "right" : "wrong") : has ? "filled" : "";
+        const note = open ? (ok ? ", correct" : has ? ", incorrect" : ", not answered") : has ? ", answered" : "";
+        return `<button type="button" class="pill ${cls}" data-go="${i}" aria-label="Question ${i + 1}${note}" ${i === at ? 'aria-current="step"' : ""}>${i + 1}</button>`;
+      }).join("");
+      const field = q.type === "mcq"
+        ? `<div class="options">${q.options.map((o, i) => {
+            const cls = shown ? (i === q.answer ? "right" : i === value ? "wrong" : "") : "";
+            const tag = shown ? (i === q.answer ? "Correct answer" : i === value ? "Your answer" : "") : "";
+            return `<label class="option ${cls}"><input type="radio" name="opt" id="opt-${i}" value="${i}" ${(shown || test ? value : draft) === i ? "checked" : ""} ${shown ? "disabled" : ""}><span class="letter" aria-hidden="true">${"ABCD"[i]}</span><span>${math(o)}</span>${tag ? `<em>${tag}</em>` : ""}</label>`;
+          }).join("")}</div>`
+        : `<div class="answer"><label for="num">Your answer</label><div class="row"><input id="num" type="text" inputmode="text" autocomplete="off" value="${esc(shown || test ? value ?? "" : draft ?? "")}" ${shown ? "disabled" : ""} aria-describedby="num-help">${q.unit ? `<span>${math(q.unit)}</span>` : ""}</div><p class="soft small" id="num-help">${shown ? "" : "Type a number. Answers within 1% are accepted unless the question needs more precision."}</p></div>`;
+      const ok = shown && answered(st, q.id) && isRight(q, value);
+      const feedback = shown ? `<div class="feedback ${ok ? "right" : "wrong"}">
+          <h3 id="verdict" tabindex="-1">${ok ? "Correct" : answered(st, q.id) ? "Not quite" : "Not answered"}</h3>
+          ${ok && q.type === "mcq" ? "" : `<p>${q.type === "mcq" ? `The answer is <b>${"ABCD"[q.answer]}</b>.` : `The answer is <b>${math(String(q.answer).replace("-", "−"))}${q.unit ? " " + math(q.unit) : ""}</b>.`}</p>`}
+          <h4>Solution</h4><ol class="work">${q.work.split("\n").map(w => `<li>${math(w)}</li>`).join("")}</ol>
+          <h4>Why it works</h4><p>${math(q.why)}</p>
+          ${review && ref.at !== undefined && !ok ? `<button class="btn" type="button" data-review="${ref.at}">Watch this topic again (${clock(ref.at)})</button>` : ""}
+        </div>` : "";
+      const last = at === qs.length - 1;
+      root.innerHTML = `<div class="quiz-top"><div class="pills">${pills}</div>${finished ? `<p class="result"><b>${test ? `${s.right * 2} of ${s.of * 2} marks` : `${s.right} of ${s.of} correct`}</b></p>` : ""}</div>
+        <form class="question" novalidate>
+          <p class="meta"><span>Question ${at + 1} of ${qs.length}</span><span>${q.type === "mcq" ? "Choose one answer" : "Numerical answer"}</span>${q.source ? `<span>${esc(q.source)}</span>` : ""}</p>
+          <h3 id="stem" tabindex="-1">${math(q.q)}</h3>
+          ${drawCircuit(q.fig)}
+          <fieldset><legend class="sr">Answer</legend>${field}</fieldset>
+          <p class="warn" role="alert">${esc(message)}</p>
+          ${feedback}
+          <div class="row">
+            ${at > 0 ? '<button class="btn" type="button" data-go="' + (at - 1) + '">Previous</button>' : ""}
+            ${!shown && !test ? '<button class="btn main" type="submit">Check answer</button>' : ""}
+            ${!last ? `<button class="btn ${shown || test ? "main" : ""}" type="${test && !st.done ? "submit" : "button"}" ${test && !st.done ? "" : `data-go="${at + 1}"`}>${shown || test ? "Next question" : "Skip"}</button>` : ""}
+            ${test && !st.done ? `<button class="btn ${last ? "main" : ""}" type="button" data-submit>${confirming ? "Submit anyway" : "Submit test"}</button>` : ""}
+            ${finished || (!test && s.tried) ? '<button class="btn" type="button" data-reset>Start again</button>' : ""}
+          </div>
+        </form>`;
+      message = "";
+      if (focus) root.querySelector(focus)?.focus({ preventScroll: focus === "#verdict" });
+    };
+
+    // Test answers are saved as they are typed or chosen. Practice answers are saved when checked.
+    const read = () => {
+      const q = bank[qs[at].id];
+      if (q.type === "mcq") { const o = root.querySelector("input[name=opt]:checked"); return o ? +o.value : undefined; }
+      return root.querySelector("#num").value.trim();
+    };
+    root.oninput = () => {
+      if (reveal(qs[at].id)) return;
+      const v = read();
+      if (test) store(qs[at].id, v); else draft = v;
+    };
+    const go = i => { at = i; draft = undefined; confirming = false; draw("#stem"); };
+    root.onsubmit = e => {
+      e.preventDefault();
+      const q = bank[qs[at].id];
+      if (reveal(q.id)) return;
+      const v = read(), badNumber = q.type === "num" && v && Number.isNaN(parseNumber(v));
+      if (test) {
+        if (badNumber) { message = "Enter a number only, for example 6.71 or -2.5."; return draw("#num"); }
+        if (at < qs.length - 1) go(at + 1);
+        return;
+      }
+      if (v === undefined || v === "") { message = q.type === "mcq" ? "Choose an answer first." : "Enter a number first."; return draw(q.type === "mcq" ? "#opt-0" : "#num"); }
+      if (badNumber) { message = "Enter a number only, for example 6.71 or -2.5."; return draw("#num"); }
+      store(q.id, v);
+      draft = undefined;
+      draw("#verdict");
+    };
+    root.onclick = e => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.go !== undefined) go(+b.dataset.go);
+      else if (b.dataset.review !== undefined) review(+b.dataset.review);
+      else if ("reset" in b.dataset) { delete saved.quiz[key]; save(); go(0); }
+      else if ("submit" in b.dataset) {
+        const left = qs.length - score(key, qs).tried;
+        if (left && !confirming) { confirming = true; message = `${left} ${left === 1 ? "question is" : "questions are"} not answered yet.`; return draw("[data-submit]"); }
+        (saved.quiz[key] ||= { a: {}, done: false }).done = true;
+        save();
+        go(0);
+        root.scrollIntoView({ block: "start" });
+      }
+    };
+    draw();
+  }
+
+  function practicePage(k) {
+    drawSide(k, "practice");
+    document.title = `Practice | ${k.code} | Lectern`;
+    const card = p => {
+      const s = score(`${k.slug}/${p.slug}`, p.questions), test = p.group === "tests";
+      const status = test ? (s.done ? `Scored ${s.right * 2} of ${s.of * 2} marks` : s.tried ? `${s.tried} of ${s.of} answered` : "Not started") : s.tried ? `${s.right} of ${s.of} correct` : "Not started";
+      return `<a class="chapter" href="#/${k.slug}/practice/${p.slug}">${p.label ? `<span class="n">${esc(p.label)}</span>` : '<span class="n">Practice test</span>'}<h2>${esc(p.title)}</h2><p class="soft small">${esc(p.summary)}</p>
+        <div class="foot"><span>${p.questions.length} questions${test ? `, ${p.questions.length * 2} marks, ${p.minutes} minutes` : ""}</span><span>${status}</span></div></a>`;
+    };
+    const all = practice[k.slug] || [];
+    const group = (g, title, note) => `<section class="practice"><h2>${title}</h2><p class="soft small">${note}</p><div class="chapters">${all.filter(p => p.group === g).map(card).join("")}</div></section>`;
+    main.innerHTML = courseHead(k, "practice") +
+      group("tests", "Practice tests", "Original papers. Solutions appear after you submit the whole test.") +
+      group("topics", "Topic practice", "For syllabus topics that have no video. You see the solution after each answer.") +
+      `<p class="soft small">Every lecture also has its own short quiz below the video.</p>`;
+  }
+
+  function practiceQuiz(k, p) {
+    drawSide(k, "practice");
+    document.title = `${p.title} | Lectern`;
+    const test = p.group === "tests";
+    main.innerHTML = crumb([["My courses", "#/"], [`${k.code} ${k.title}`, `#/${k.slug}`], ["Practice", `#/${k.slug}/practice`]]) +
+      `<div class="head">${p.label ? `<p class="label">${esc(p.label)}</p>` : ""}<h1>${esc(p.title)}</h1><p class="soft">${test ? `${p.questions.length} questions, 2 marks each. Suggested time ${p.minutes} minutes. Give numerical answers to two decimal places.` : esc(p.summary)}</p></div><section class="quiz" aria-label="Questions"></section>`;
+    mountQuiz(main.querySelector(".quiz"), `${k.slug}/${p.slug}`, p.questions, { test });
+  }
+
   function drawSide(course, c) {
     side.innerHTML = `<a href="#/" ${course ? "" : 'aria-current="page"'}>My courses</a>` + courses.map(k =>
       `<p>${esc(k.code)} ${esc(k.title)}</p><a href="#/${k.slug}" ${k === course && c == null ? 'aria-current="page"' : ""}>All chapters</a>` +
+      `<a href="#/${k.slug}/practice" ${k === course && c === "practice" ? 'aria-current="page"' : ""}>Practice</a>` +
       k.chapters.map((h, i) => `<a href="${chapterUrl(k, i)}" ${k === course && c === i ? 'aria-current="true"' : ""}>${esc(h.title)}</a>`).join("")
     ).join("");
   }
@@ -66,14 +215,18 @@
     }).join("");
   }
 
+  function courseHead(k, tab) {
+    const ls = lecturesOf(k);
+    const on = t => t === tab ? 'aria-current="page"' : "";
+    return crumb([["My courses", "#/"]]) +
+      `<div class="head"><h1>${esc(k.code)} ${esc(k.title)}</h1><p class="soft">${ls.length} lectures, ${hours(total(ls))}. ${doneIn(ls)} completed.</p></div>
+      <nav class="tabs" aria-label="Course sections"><a href="#/${k.slug}" ${on("chapters")}>Chapters</a><a href="#/${k.slug}/practice" ${on("practice")}>Practice</a><a href="#/${k.slug}/about" ${on("about")}>About</a></nav>`;
+  }
+
   function coursePage(k, tab) {
     drawSide(k);
     document.title = `${k.code} ${k.title} | Lectern`;
-    const ls = lecturesOf(k);
-    const on = t => t === tab ? 'aria-current="page"' : "";
-    main.innerHTML = crumb([["My courses", "#/"]]) +
-      `<div class="head"><h1>${esc(k.code)} ${esc(k.title)}</h1><p class="soft">${ls.length} lectures, ${hours(total(ls))}. ${doneIn(ls)} completed.</p></div>
-      <nav class="tabs" aria-label="Course sections"><a href="#/${k.slug}" ${on("chapters")}>Chapters</a><a href="#/${k.slug}/about" ${on("about")}>About</a></nav>` +
+    main.innerHTML = courseHead(k, tab) +
       (tab === "about"
         ? `<div class="about"><p>${esc(k.about)}</p>
           <dl><dt>Teacher</dt><dd>${esc(k.teacher)}</dd><dt>Level</dt><dd>${esc(k.level)}</dd><dt>Language</dt><dd>${esc(k.language)}</dd><dt>Videos</dt><dd><a href="https://www.youtube.com/playlist?list=${k.playlist}" target="_blank" rel="noopener">Original YouTube playlist</a></dd></dl>
@@ -83,8 +236,8 @@
             return `<a class="chapter" href="${chapterUrl(k, i)}"><span class="n">${esc(h.label)}</span><h2>${esc(h.title)}</h2><p class="soft small">${esc(h.summary)}</p>
               <div class="foot"><span>${h.lectures.length} lectures, ${hours(total(h.lectures))}${n ? `, ${n} completed` : ""}</span>${bar(n, h.lectures.length)}</div></a>`;
           }).join("")}</div>
-          <section class="missing"><h2>Other topics in the syllabus</h2><p class="soft small">These have no video in this course. Study them from your textbooks.</p>
-            <div class="groups">${k.missing.map(m => `<div><p class="label">${esc(m.label)}</p><h3>${esc(m.title)}</h3><ul>${m.topics.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>`).join("")}</div></section>`);
+          <section class="missing"><h2>Other topics in the syllabus</h2><p class="soft small">These have no video in this course. Study them from your textbooks, then try the practice questions.</p>
+            <div class="groups">${k.missing.map(m => `<div><p class="label">${esc(m.label)}</p><h3>${esc(m.title)}</h3><ul>${m.topics.map(t => `<li>${esc(t)}</li>`).join("")}</ul>${m.practice ? `<p><a class="link small" href="#/${k.slug}/practice/${m.practice}">Practise these topics</a></p>` : ""}</div>`).join("")}</div></section>`);
   }
 
   function chapterPage(k, c) {
@@ -96,7 +249,7 @@
       <ol class="lectures">${h.lectures.map(l => `<li><a class="lecture" href="${watchUrl(l.id)}">
         <div class="thumb"><img src="https://i.ytimg.com/vi/${l.id}/mqdefault.jpg" alt="" loading="lazy"><span>${clock(l.length)}</span></div>
         <div><h2>${esc(l.title)}</h2><p>${esc(l.topics.map(t => t[1]).join(", "))}</p></div>
-        ${saved.done[l.id] ? '<span class="tick">Completed</span>' : ""}</a></li>`).join("")}</ol>`;
+        <div class="status">${saved.done[l.id] ? '<span class="tick">Completed</span>' : ""}${(s => !s ? "" : s.tried ? `<span>Quiz ${s.right}/${s.of}</span>` : `<span>${s.of} questions</span>`)(lectureScore(l.id))}</div></a></li>`).join("")}</ol>`;
   }
 
   // ---- Player ----
@@ -134,7 +287,8 @@
           ${next ? `<a class="btn main ${prev ? "" : "next"}" href="${watchUrl(next.lecture.id)}">Next lecture</a>` : ""}</div>
         ${next ? `<p class="soft small">Up next: ${esc(next.lecture.title)}</p>` : ""}</div></div>
       <section class="topics" aria-label="Topics in this video"><h2>Topics in this video</h2><p class="soft small">Select a topic to jump to it.</p>
-        <ol>${l.topics.map(([s, t]) => `<li><button type="button" data-at="${s}"><time>${clock(s)}</time><span>${esc(t)}</span></button></li>`).join("")}</ol></section></div>`;
+        <ol>${l.topics.map(([s, t]) => `<li><button type="button" data-at="${s}"><time>${clock(s)}</time><span>${esc(t)}</span></button></li>`).join("")}</ol></section></div>
+      ${byLecture[l.id] ? `<section class="check" aria-labelledby="check-title"><h2 id="check-title">Check your understanding</h2><p class="soft small">Try these after the lecture. Each answer comes with a full solution.</p><div class="quiz"></div></section>` : ""}`;
 
     const doneBtn = document.getElementById("done");
     const drawDone = () => {
@@ -154,13 +308,14 @@
     };
     if (at) highlight(at);
     let ready = false;
-    for (const b of buttons) b.onclick = () => {
-      const s = +b.dataset.at;
+    const jump = (s, scroll) => {
       highlight(s);
       if (ready) { player.seekTo(s, true); player.playVideo(); }
       else document.getElementById("player").src = src(s, true);
-      if (innerWidth <= 1080) main.querySelector(".frame").scrollIntoView({ block: "start" });
+      if (scroll || innerWidth <= 1080) main.querySelector(".frame").scrollIntoView({ block: "start" });
     };
+    for (const b of buttons) b.onclick = () => jump(+b.dataset.at);
+    if (byLecture[l.id]) mountQuiz(main.querySelector(".quiz"), l.id, byLecture[l.id], { review: s => jump(s, true) });
 
     // The embed plays without this script. It adds topic tracking and automatic completion.
     loadApi().then(YT => {
@@ -204,6 +359,10 @@
       results(q);
     }
     else if (course && b === "chapter" && course.chapters[d - 1]) chapterPage(course, d - 1);
+    else if (course && b === "practice") {
+      const p = d && (practice[a] || []).find(x => x.slug === d);
+      p ? practiceQuiz(course, p) : practicePage(course);
+    }
     else if (course) coursePage(course, b === "about" ? "about" : "chapters");
     else home();
   }

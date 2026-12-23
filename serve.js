@@ -2,7 +2,7 @@
 // YouTube refuses to play embeds on pages opened as files, so a local server is needed.
 const http = require("http"), fs = require("fs"), path = require("path");
 const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript" };
-const files = new Set(["index.html", "style.css", "app.js", "courses.js"]);
+const files = new Set(["index.html", "style.css", "app.js", "courses.js", "quizzes.js", "circuits.js"]);
 const port = process.env.PORT || 4173;
 http.createServer((req, res) => {
   const name = req.url.split("?")[0].slice(1) || "index.html";
