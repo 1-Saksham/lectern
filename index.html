@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Lectern</title>
+<meta name="description" content="Free video courses, organised by chapter and topic.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%234338a8'/><path d='M11 8v16h11' fill='none' stroke='white' stroke-width='3.5'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/"><span class="mark" aria-hidden="true">L</span>Lectern</a>
+  <form class="search" id="search-form" role="search">
+    <label class="sr" for="q">Search lectures and topics</label>
+    <input id="q" type="search" placeholder="Search lectures and topics" autocomplete="off">
+  </form>
+</header>
+<div class="shell">
+  <nav class="side" id="side" aria-label="Main"></nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+<noscript>This site needs JavaScript to show the course.</noscript>
+<script src="courses.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
